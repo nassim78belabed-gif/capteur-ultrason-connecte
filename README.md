@@ -101,11 +101,13 @@ La version de [`firmware-lcd-partie-e/`](firmware-lcd-partie-e/) affiche la dist
 
 ## Partie 3 : Raspberry Pi et page web
 
-Le code de cette partie n'est pas encore dans le dépôt.
+Code dans [`raspberry/`](raspberry/).
 
-- Un script Python (pyserial) lit le port série, convertit (d = N / 58), garde les mesures entre 3 et 300 cm et écrit une mesure par seconde dans un fichier CSV par mois.
-- Il est lancé au démarrage avec `crontab`.
-- Une page PHP (Apache) affiche la dernière mesure (rouge sous 15 cm), les 20 dernières, le minimum, le maximum, la moyenne et une alerte si aucune mesure n'arrive depuis 10 s.
+- [`reception.py`](raspberry/reception.py) (pyserial) lit `/dev/serial0`, convertit (d = N / 58), garde les mesures entre 3 et 300 cm et écrit une mesure par seconde dans un fichier CSV par mois.
+- Il est lancé au démarrage avec `crontab` (`@reboot`).
+- [`mesures.php`](raspberry/web/mesures.php) (Apache) affiche la dernière mesure (rouge sous 15 cm, verte sinon), les 20 dernières, le minimum, le maximum, la moyenne et une alerte si aucune mesure n'arrive depuis 10 s. La page se recharge toutes les 5 s.
+
+Sur la Raspberry Pi, `mesures.php` et `style.css` vont dans `/var/www/html/sae/`. Les fichiers CSV sont écrits dans ce même dossier.
 
 ## Résultats
 
@@ -126,12 +128,16 @@ Dans [`mecanique/`](mecanique/) : support du SRF04, support de la SleepyBee et b
 - Affichage LCD écrit mais pas encore intégré au projet final.
 - Sans obstacle, l'Echo dure environ 36 ms et fait déborder le Timer 3 (16 bits) : la mesure peut alors être fausse. Le code ne teste pas encore ce débordement.
 - Les mesures hors de la plage 5 à 190 cm ne sont pas validées.
+- La page PHP affiche des erreurs tant que le fichier CSV du mois n'existe pas ou est vide, et elle relit tout le fichier à chaque rafraîchissement.
+- Les fichiers CSV sont placés dans la racine web, donc téléchargeables par toute personne du réseau.
+- La Raspberry Pi tourne sous Raspbian 11 avec PHP 7.4, qui ne sont plus maintenus : le serveur est prévu pour un réseau local, pas pour Internet.
 
 ## Organisation du dépôt
 
 ```
 firmware/                code C du microcontrôleur
 firmware-lcd-partie-e/   version avec affichage sur l'écran LCD
+raspberry/               script de réception et page web
 hardware/                projets KiCad émetteur et récepteur
 mecanique/               supports et boîtier (STL, STEP, script)
 docs/images/             schémas et captures
@@ -156,7 +162,7 @@ L'affichage de la distance sur l'écran LCD du kit (partie E) a été écrit ave
 
 | Contenu | Licence |
 |---|---|
-| Code (`firmware*/`) | [MIT](LICENSE) |
+| Code (`firmware*/`, `raspberry/`) | [MIT](LICENSE) |
 | Matériel (`hardware/`, `mecanique/`) | [CERN-OHL-P v2](hardware/LICENSE) |
 | Images et documentation (`docs/`, ce README) | [CC BY 4.0](docs/LICENSE) |
 

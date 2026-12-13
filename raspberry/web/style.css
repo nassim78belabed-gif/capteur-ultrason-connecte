@@ -1,0 +1,5 @@
+body { font-family: Arial, sans-serif; text-align: center; }
+.grosse { font-size: 60px; font-weight: bold; margin: 10px; }
+table { margin: auto; border-collapse: collapse; width: 50%; }
+th, td { border: 1px solid black; padding: 5px; }
+th { background-color: #ddd; }
